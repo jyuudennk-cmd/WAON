@@ -1,259 +1,109 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>【クイックチェック】WAON POINT統合</title>
-    <style>
-        body {
-            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        h1 {
-            font-size: 1.2rem;
-            color: #333;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .progress {
-            font-weight: bold;
-            color: #666;
-            margin-bottom: 10px;
-        }
-        /* カード全体のコンテナ */
-        .card-container {
-            perspective: 1000px;
-            width: 100%;
-            max-width: 400px;
-            height: 300px;
-            margin-bottom: 20px;
-            cursor: pointer;
-        }
-        /* 回転するカード本体 */
-        .card {
-            width: 100%;
-            height: 100%;
-            transition: transform 0.6s;
-            transform-style: preserve-3d;
-            position: relative;
-        }
-        .card.is-flipped {
-            transform: rotateY(180deg);
-        }
-        /* 表と裏の共通スタイル */
-        .card-face {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            backface-visibility: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            box-sizing: border-box;
-            border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            background: #fff;
-        }
-        /* 表面（問題） */
-        .card-front {
-            border-top: 6px solid #e5004f; /* イオン・WAONをイメージしたカラー */
-        }
-        .q-label {
-            font-size: 1.5rem;
-            color: #e5004f;
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
-        .question-text {
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: #333;
-            text-align: center;
-            line-height: 1.5;
-        }
-        .tap-hint {
-            margin-top: 30px;
-            font-size: 0.8rem;
-            color: #999;
-            background: #f0f0f0;
-            padding: 5px 15px;
-            border-radius: 20px;
-        }
-        /* 裏面（解答・解説） */
-        .card-back {
-            transform: rotateY(180deg);
-            border-top: 6px solid #005bac;
-        }
-        .a-label {
-            font-size: 1.5rem;
-            color: #005bac;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-        .answer-text {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #d9534f;
-            text-align: center;
-            margin-bottom: 15px;
-            line-height: 1.4;
-        }
-        .explanation-text {
-            font-size: 0.9rem;
-            color: #555;
-            text-align: left;
-            width: 100%;
-            line-height: 1.5;
-            background: #f8f9fa;
-            padding: 10px;
-            border-radius: 8px;
-        }
-        /* コントロールボタン */
-        .controls {
-            display: flex;
-            gap: 15px;
-            width: 100%;
-            max-width: 400px;
-        }
-        button {
-            flex: 1;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            background: #333;
-            color: white;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        button:hover {
-            background: #555;
-        }
-        button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-    </style>
-</head>
-<body>
-
-    <h1>WAON POINT統合 クイックチェック</h1>
-    <div class="progress" id="progress">1 / 6</div>
-    
-    <div class="card-container" id="card-container" onclick="flipCard()">
-        <div class="card" id="card">
-            <div class="card-face card-front">
-                <div class="q-label">Q</div>
-                <div class="question-text" id="question">問題がここに表示されます</div>
-                <div class="tap-hint">タップして解答を見る</div>
-            </div>
-            <div class="card-face card-back">
-                <div class="a-label">A</div>
-                <div class="answer-text" id="answer">解答</div>
-                <div class="explanation-text" id="explanation">解説</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="controls">
-        <button id="prev-btn" onclick="prevCard()">◀ 前へ</button>
-        <button id="next-btn" onclick="nextCard()">次へ ▶</button>
-    </div>
-
-    <script>
-        // ==========================================
-        // ▼ 既存ファイルがある場合は、ここから下の配列を差し替えてください ▼
-        // ==========================================
-        const flashcards = [
+const flashcards = [
+            // 【第1章：3/1からの統合・基本ルール】
+            {
+                q: "今回のポイント付与先の移行・統合はいつから実施される？",
+                a: "3月1日",
+                exp: "月初からのスタートとなります。この日から付与されるポイントの種類が変わります。"
+            },
             {
                 q: "3月1日以降、事業から新たに付与されるポイントの名称は？",
-                a: "WAON POINT（アルファベット表記）",
-                exp: "これまで付与されていた「電子マネーポイント」からの変更・統合となります。"
+                a: "WAON POINT（アルファベット）",
+                exp: "これまでの「電子マネーポイント」から変更になります。名称の違いに注意してください。"
             },
             {
-                q: "付与された「WAON POINT」をそのまま決済で利用するための推奨方法は？",
-                a: "AEON Payアプリでバーコード、またはQRコード決済として利用する",
-                exp: "電子マネー等へ変換する手間なく、ダイレクトに決済へ利用できるのが特徴です。"
+                q: "旧仕様で「電子マネーポイント」を電子マネー化するために経由していたポイント名は？",
+                a: "WAONポイント（カタカナ）",
+                exp: "以前はこのカタカナポイントを経由して電子マネーに交換する複雑なフローでした。今回の統合でこの手間がなくなります。"
             },
             {
-                q: "「WAON POINT」を「電子マネーWAON残高」へチャージした場合の最大の注意点は？",
-                a: "二度と「WAON POINT」に戻すことができない（不可逆操作）",
-                exp: "チャージ操作は取り消しができず、後からポイントに戻すことは一切できません。お客様へご案内する際の最重要確認事項です。"
+                q: "旧「電子マネーポイント」や「WAONポイント(カタカナ)」は今後どうなる予定？",
+                a: "順次「WAON POINT」へ統合される予定",
+                exp: "既存のポイントも無駄なく新ポイントとして活用できるよう、システム統合が進められます。"
             },
             {
-                q: "毎月20日の「ウエルシアお客様感謝デー（ウエル活）」でお得に使うための条件は？",
-                a: "電子マネーにチャージせず、「WAON POINT」のまま保有しておくこと",
-                exp: "ウエル活（ポイント1.5倍）の対象となるのは「WAON POINT」のみです。電子マネー残高にしてしまうとキャンペーンの対象外となってしまいます。"
+                q: "「WAON POINT」を電子マネーに変換せず、そのまま決済で使う推奨方法は？",
+                a: "AEON PayアプリでバーコードまたはQR決済",
+                exp: "ポイントをそのままダイレクトに使えるのが最大のメリットです。お客様へはこの方法を第一にご案内します。"
+            },
+
+            // 【第2章：ウエルシア感謝デー（ウエル活）の基本】
+            {
+                q: "毎月20日の「ウエルシアお客様感謝デー」でお得に使えるポイントはどっち？",
+                a: "WAON POINT（アルファベット）",
+                exp: "電子マネーWAON残高や、カタカナのWAONポイントはキャンペーンの対象外です。"
             },
             {
-                q: "【おさらい】旧仕様において「電子マネーポイント」を電子マネー化するためには、まず何へ変換する必要があった？",
-                a: "WAONポイント（カタカナ表記）",
-                exp: "以前は「電子マネーポイント」→「WAONポイント（カタカナ）」→「電子マネー残高」という複雑なステップが必要でした。今回の統合でこのフローがなくなります。"
+                q: "ウエルシアお客様感謝デーでは、WAON POINTを何倍の価値で利用できる？",
+                a: "1.5倍",
+                exp: "1ポイント＝1.5円相当として使えるため、非常にお得です（通称：ウエル活）。"
             },
             {
-                q: "ウエルシアでお得にポイントを使いたいお客様に「絶対に避けるよう」ご案内すべき操作は？",
-                a: "WAON POINTを「電子マネーWAON残高」へチャージしてしまうこと",
-                exp: "チャージすると元に戻せず、ウエル活にも使えなくなるため、レジや窓口で最も強い注意喚起が必要です。"
+                q: "ウエルシアで「WAON POINT」を1.5倍で使うための最低利用ポイント数は？",
+                a: "200ポイント以上",
+                exp: "200 WAON POINT以上のお支払いで、初めて1.5倍換算が適用されます。"
+            },
+            {
+                q: "【計算問題】ウエル活で1,000ポイント使った場合、何円分の買い物ができる？",
+                a: "1,500円分",
+                exp: "1000ポイント × 1.5 ＝ 1500円分となります。"
+            },
+            {
+                q: "【計算問題】ウエル活で3,000円分の買い物をする場合、消費するWAON POINTはいくつ？",
+                a: "2,000ポイント",
+                exp: "2000ポイント × 1.5 ＝ 3000円分として利用できます。お客様から聞かれやすい計算です。"
+            },
+
+            // 【第3章：間違いやすい注意点と落とし穴】
+            {
+                q: "ウエルシアでお得にポイントを使いたいお客様に「絶対避けるよう」案内する操作は？",
+                a: "WAON POINTを「電子マネーWAON残高」へチャージすること",
+                exp: "電子マネーにしてしまうと、1.5倍のウエル活では使えなくなってしまいます。"
+            },
+            {
+                q: "「WAON POINT」を「電子マネーWAON残高」にチャージした場合、元に戻せる？",
+                a: "二度と戻せない（不可逆）",
+                exp: "チャージ操作は取り消し不可です。ウエル活目的のお客様には一番のトラップとなるため注意が必要です。"
+            },
+            {
+                q: "「電子マネーWAON残高」でウエルシア感謝デーの支払いをした場合、1.5倍になる？",
+                a: "ならない（等価のまま）",
+                exp: "1.5倍になるのは「WAON POINT」をポイントとして利用した支払いのみです。"
+            },
+            {
+                q: "AEON Payに「WAON POINT」を設定して支払う場合、ウエルシア感謝デーの1.5倍対象になる？",
+                a: "AEON Pay決済自体は1.5倍の対象外",
+                exp: "1.5倍にするには、レジで「WAON POINT」のバーコード（またはカード）を提示して「ポイント払い」を宣言する必要があります。"
+            },
+            {
+                q: "お客様が「ポイントが消えた！」と混乱する原因で、最も多い勘違いは？",
+                a: "「WAONポイント(カタカナ)」と「WAON POINT(アルファベット)」の混同",
+                exp: "名称が似ているため、お客様が今どちらの残高画面を見ているか、一緒に確認することが解決の第一歩です。"
+            },
+
+            // 【第4章：接客・トラブルシューティング】
+            {
+                q: "電子マネーにチャージしてしまったお客様から「ウエル活に使いたいからポイントに戻して」と言われたら？",
+                a: "「システム上、チャージ後のポイント戻しは一切できない」とお詫びする",
+                exp: "例外なく不可逆であることを丁寧にご説明します。だからこそ事前の注意喚起が重要です。"
+            },
+            {
+                q: "「WAON POINT」を貯める・使う際に、お客様が提示するものは？",
+                a: "WAON POINTカード、またはイオン系アプリのバーコード",
+                exp: "物理カードより、スマホのアプリ（iAEONやAEON Payなど）にまとめるのが一番便利で推奨されます。"
+            },
+            {
+                q: "3/1以降の運用で、お客様にとって一番「手間が減る」メリットは？",
+                a: "ポイントを変換しなくても、AEON Payでそのまま使えること",
+                exp: "これまでの『受け取る→変換する→交換する』という複雑な手間が省け、よりスマートに利用できるようになります。"
+            },
+            {
+                q: "ウエルシアの感謝デーに備えて、スタッフがお客様へお声がけすべき最重要フレーズは？",
+                a: "「ウエルシアで使う予定があれば、絶対に電子マネーにチャージしないでくださいね」",
+                exp: "この一言があるだけで、後日のクレームやトラブルを未然に防ぐことができます。"
+            },
+            {
+                q: "最後に確認！ウエルシアの感謝デーは毎月何日に開催される？",
+                a: "毎月20日",
+                exp: "この日に合わせてポイントを貯めているお客様が多数いらっしゃいます。スタッフもカレンダーで意識しておきましょう。"
             }
         ];
-        // ==========================================
-        // ▲ 差し替え部分はここまで ▲
-        // ==========================================
-
-        let currentIndex = 0;
-        const card = document.getElementById('card');
-        const questionEl = document.getElementById('question');
-        const answerEl = document.getElementById('answer');
-        const expEl = document.getElementById('explanation');
-        const progressEl = document.getElementById('progress');
-        const prevBtn = document.getElementById('prev-btn');
-        const nextBtn = document.getElementById('next-btn');
-
-        function updateCard() {
-            // カードの回転をリセット
-            card.classList.remove('is-flipped');
-            
-            // 少し遅らせてからテキストを書き換える（回転アニメーションの途中で文字が変わるのを防ぐため）
-            setTimeout(() => {
-                const currentData = flashcards[currentIndex];
-                questionEl.textContent = currentData.q;
-                answerEl.textContent = currentData.a;
-                expEl.textContent = currentData.exp;
-                progressEl.textContent = `${currentIndex + 1} / ${flashcards.length}`;
-                
-                prevBtn.disabled = currentIndex === 0;
-                nextBtn.disabled = currentIndex === flashcards.length - 1;
-            }, 150);
-        }
-
-        function flipCard() {
-            card.classList.toggle('is-flipped');
-        }
-
-        function nextCard() {
-            if (currentIndex < flashcards.length - 1) {
-                currentIndex++;
-                updateCard();
-            }
-        }
-
-        function prevCard() {
-            if (currentIndex > 0) {
-                currentIndex--;
-                updateCard();
-            }
-        }
-
-        // 初期表示
-        updateCard();
-    </script>
-</body>
-</html>
